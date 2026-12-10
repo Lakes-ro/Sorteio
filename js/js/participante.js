@@ -1,6 +1,6 @@
 // Tela do participante: ?t=<token> (revela o amigo oculto)
-import { revelarAmigo } from '../api.js';
-import { $app, UUID_RE, ERROS, esc, msgErro, loading, telaErro, setTitulo } from '../utils.js';
+import { revelarAmigo } from './api.js';
+import { $app, UUID_RE, ERROS, esc, msgErro, loading, telaErro, setTitulo } from './utils.js';
 
 export async function viewParticipante(token) {
   setTitulo('Amigo Oculto');

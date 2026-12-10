@@ -2,9 +2,9 @@
 //   ?t=<token>      → participante (revela o amigo oculto)
 //   ?admin=<chave>  → painel do administrador do evento
 //   (sem parâmetros)→ início: criar sorteio + meus eventos
-import { viewParticipante } from './views/participante.js';
-import { iniciarAdmin } from './views/admin.js';
-import { iniciarHome } from './views/home.js';
+import { viewParticipante } from './participante.js';
+import { iniciarAdmin } from './admin.js';
+import { iniciarHome } from './home.js';
 
 const params = new URLSearchParams(location.search);
 

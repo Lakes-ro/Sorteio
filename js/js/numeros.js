@@ -1,5 +1,5 @@
 // Modo: Sorteio de Números
-import { esc, toast, inteiro } from '../utils.js';
+import { esc, toast, inteiro } from './utils.js';
 
 export default {
   id: 'NUMEROS',

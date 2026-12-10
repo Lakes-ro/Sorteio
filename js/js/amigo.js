@@ -1,7 +1,7 @@
 // Modo: Amigo Oculto / Secreto
-import { esc, toast, copiar, linkParticipante } from '../utils.js';
-import { obterEstadoAdmin } from '../api.js';
-import { editorItens, listaItens, botaoLimpar } from '../componentes/itens.js';
+import { esc, toast, copiar, linkParticipante } from './utils.js';
+import { obterEstadoAdmin } from './api.js';
+import { editorItens, listaItens, botaoLimpar } from './itens.js';
 
 export default {
   id: 'AMIGO_OCULTO',

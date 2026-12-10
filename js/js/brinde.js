@@ -1,7 +1,7 @@
 // Modo: Sorteio de Brinde / Lista
-import { esc, toast, inteiro } from '../utils.js';
-import { editorItens, listaItens, botaoLimpar } from '../componentes/itens.js';
-import { ultimoResultado, destaqueVencedores, historicoVencedores } from '../componentes/resultados.js';
+import { esc, toast, inteiro } from './utils.js';
+import { editorItens, listaItens, botaoLimpar } from './itens.js';
+import { ultimoResultado, destaqueVencedores, historicoVencedores } from './resultados.js';
 
 export default {
   id: 'BRINDE_LISTA',

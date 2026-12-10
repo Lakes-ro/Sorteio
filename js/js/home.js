@@ -1,8 +1,8 @@
 // Tela inicial: criar evento + eventos do meu espaço
-import { criarEvento, vincularOuListarEspaco } from '../api.js';
-import { iniciarEspaco, getChave } from '../espaco.js';
-import { LISTA_MODOS, MODOS } from '../modos/index.js';
-import { $app, esc, toast, msgErro, linkAdmin, setTitulo } from '../utils.js';
+import { criarEvento, vincularOuListarEspaco } from './api.js';
+import { iniciarEspaco, getChave } from './espaco.js';
+import { LISTA_MODOS, MODOS } from './index.js';
+import { $app, esc, toast, msgErro, linkAdmin, setTitulo } from './utils.js';
 
 const fmtData = (iso) => {
   try { return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }); }

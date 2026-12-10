@@ -16,9 +16,9 @@ sorteios/
 │   ├── api.js               # chamadas RPC ao Supabase
 │   ├── utils.js             # escape XSS, toast, clipboard, erros
 │   ├── espaco.js            # "Meu Espaço" (chave de espaço)
-│   ├── views/               # home.js · admin.js · participante.js
-│   ├── modos/               # amigo.js · brinde.js · telao.js · numeros.js · grupos.js
-│   └── componentes/         # itens.js · resultados.js
+│   ├── home.js · admin.js · participante.js        # telas
+│   ├── index.js · amigo.js · brinde.js · telao.js · numeros.js · grupos.js   # modos de sorteio
+│   └── itens.js · resultados.js                     # componentes
 └── sql/
     └── sorteios.sql         # schema isolado "sorteios" + funções sz_*
 ```

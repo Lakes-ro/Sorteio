@@ -1,6 +1,6 @@
 // Modo: Divisão de Grupos / Times
-import { esc, toast, copiar, inteiro } from '../utils.js';
-import { editorItens, listaItens, botaoLimpar } from '../componentes/itens.js';
+import { esc, toast, copiar, inteiro } from './utils.js';
+import { editorItens, listaItens, botaoLimpar } from './itens.js';
 
 export function textoGrupos(titulo, grupos) {
   const blocos = grupos.map((g) =>

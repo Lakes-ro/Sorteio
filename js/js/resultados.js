@@ -1,5 +1,5 @@
 // Blocos de resultado reutilizados (brinde/telão, números, grupos).
-import { esc } from '../utils.js';
+import { esc } from './utils.js';
 
 export const ultimoResultado = (resultados) =>
   resultados.length ? resultados[resultados.length - 1] : null;

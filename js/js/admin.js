@@ -1,11 +1,11 @@
 // Painel do administrador: ?admin=<admin_key>
-// Esqueleto genérico; o conteúdo específico vem do módulo do modo (js/modos/*).
-import * as api from '../api.js';
-import { iniciarEspaco, getChave } from '../espaco.js';
-import { MODOS } from '../modos/index.js';
+// Esqueleto genérico; o conteúdo específico vem do módulo do modo (amigo.js, brinde.js, telao.js, numeros.js, grupos.js).
+import * as api from './api.js';
+import { iniciarEspaco, getChave } from './espaco.js';
+import { MODOS } from './index.js';
 import {
   $app, UUID_RE, ERROS, esc, msgErro, toast, copiar, loading, telaErro, linkAdmin, setTitulo
-} from '../utils.js';
+} from './utils.js';
 
 let adminKey = null;
 let estado = null;

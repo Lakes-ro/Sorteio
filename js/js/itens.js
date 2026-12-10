@@ -1,5 +1,5 @@
 // Editor e lista de itens (nomes / prêmios) compartilhados pelos modos que usam lista.
-import { esc } from '../utils.js';
+import { esc } from './utils.js';
 
 export function editorItens({ placeholder = 'Nome', rotuloLote = 'Colar vários nomes' } = {}) {
   return `

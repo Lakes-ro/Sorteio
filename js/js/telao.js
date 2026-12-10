@@ -1,7 +1,7 @@
 // Modo: Telão / Auditório (projeção ao vivo)
-import { esc, toast, inteiro } from '../utils.js';
-import { editorItens, listaItens, botaoLimpar } from '../componentes/itens.js';
-import { ultimoResultado, destaqueVencedores, historicoVencedores } from '../componentes/resultados.js';
+import { esc, toast, inteiro } from './utils.js';
+import { editorItens, listaItens, botaoLimpar } from './itens.js';
+import { ultimoResultado, destaqueVencedores, historicoVencedores } from './resultados.js';
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const DURACAO_SUSPENSE = 3200; // ms de rolagem antes de revelar
