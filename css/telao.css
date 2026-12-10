@@ -1,0 +1,20 @@
+/* Modo Telão: tela cheia, alto contraste, tipografia gigante */
+.telao { position: fixed; inset: 0; z-index: 1000; background: radial-gradient(circle at 50% 30%, #1d1a4d, #05060f 70%); color: #fff;
+  display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.telao-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; }
+.telao-titulo { font-size: clamp(1rem, 2.4vw, 1.8rem); font-weight: 700; opacity: .85; }
+.telao-acoes { display: flex; gap: 8px; }
+.telao-acoes button { background: rgba(255,255,255,.12); color: #fff; padding: 8px 14px; font-size: .9rem; }
+.telao-palco { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 4vw; overflow: auto; }
+.telao-dica { font-size: clamp(1.4rem, 4vw, 3rem); font-weight: 600; opacity: .75; line-height: 1.5; }
+.telao-dica small { font-size: .55em; opacity: .8; }
+.telao kbd { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.3); color: #fff; }
+.telao-girando { font-size: clamp(3rem, 12vw, 10rem); font-weight: 900; line-height: 1.05; letter-spacing: -1px; opacity: .55; filter: blur(1.5px); word-break: break-word; max-width: 100%; }
+.telao-rodada { font-size: clamp(1.1rem, 2.6vw, 2rem); letter-spacing: .25em; text-transform: uppercase; color: #ffd166; margin-bottom: 2vh; font-weight: 700; }
+.telao-vencedores { display: flex; flex-wrap: wrap; gap: 2vh 3vw; justify-content: center; align-items: center; max-width: 100%; }
+.telao-vencedor { font-size: clamp(1.8rem, 6vw, 5rem); font-weight: 900; padding: .15em .5em; border-radius: .3em; background: rgba(255,255,255,.1); border: 2px solid rgba(255,209,102,.6); animation: pop .6s cubic-bezier(.2,1.4,.4,1) both; word-break: break-word; }
+.telao-vencedores.unico .telao-vencedor { font-size: clamp(3rem, 12vw, 10rem); background: none; border: 0; color: #ffd166; text-shadow: 0 0 40px rgba(255,209,102,.5); }
+.telao-vencedor:nth-child(2) { animation-delay: .1s; } .telao-vencedor:nth-child(3) { animation-delay: .2s; } .telao-vencedor:nth-child(n+4) { animation-delay: .3s; }
+.telao-base { padding: 18px; text-align: center; }
+.telao-sortear { font-size: clamp(1rem, 2vw, 1.5rem); padding: 14px 28px; background: #ffd166; color: #2a2480; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }

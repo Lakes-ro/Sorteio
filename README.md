@@ -1,32 +1,42 @@
-# Amigo Oculto 🎄
+# Sorteios 🎲 — Sistema Universal de Sorteios e Eventos
 
-Sorteio de Natal com HTML + CSS + JS puro e Supabase (PostgreSQL).
+HTML + CSS + JS puro (ES modules) e Supabase (PostgreSQL). Sem login.
 
 ## Estrutura
 
 ```
-amigo-oculto/
-├── index.html          # estrutura da página
+sorteios/
+├── index.html
 ├── css/
-│   └── style.css       # estilos
+│   ├── style.css            # estilos gerais (claro/escuro)
+│   └── telao.css            # modo telão
 ├── js/
-│   ├── config.js       # SUPABASE_URL e SUPABASE_ANON_KEY  ← edite aqui
-│   ├── api.js          # chamadas RPC ao Supabase
-│   ├── utils.js        # escape XSS, toast, clipboard, erros
-│   ├── admin.js        # painel do administrador
-│   ├── participante.js # tela de revelação
-│   └── app.js          # roteador (ponto de entrada)
+│   ├── config.js            # SUPABASE_URL e SUPABASE_KEY  ← edite aqui
+│   ├── app.js               # roteador (?t= / ?admin= / início)
+│   ├── api.js               # chamadas RPC ao Supabase
+│   ├── utils.js             # escape XSS, toast, clipboard, erros
+│   ├── espaco.js            # "Meu Espaço" (chave de espaço)
+│   ├── views/               # home.js · admin.js · participante.js
+│   ├── modos/               # amigo.js · brinde.js · telao.js · numeros.js · grupos.js
+│   └── componentes/         # itens.js · resultados.js
 └── sql/
-    └── sorteio.sql     # schema isolado amigo_oculto + funções ao_* (seguro p/ projeto compartilhado)
+    └── sorteios.sql         # schema isolado "sorteios" + funções sz_*
 ```
 
-## Configuração
+## Guia rápido (4 passos)
 
-1. No Supabase: **SQL Editor** → cole `sql/sorteio.sql` → **Run**.
-2. Em **Project Settings → API**, copie a *Project URL* e a chave *anon public*
-   e cole em `js/config.js`.
-3. Publique a pasta inteira em hospedagem estática com HTTPS
-   (Vercel, Netlify, GitHub Pages, Cloudflare Pages).
+1. **Banco:** no Supabase, abra **SQL Editor**, cole `sql/sorteios.sql` e execute
+   (o aviso de "operação destrutiva" é só pelos `revoke`/`delete` do script; pode confirmar).
+2. **Chaves:** em `js/config.js` confira `SUPABASE_URL` e `SUPABASE_KEY` (`sb_publishable_...`).
+3. **Teste local (opcional):** dentro da pasta, rode `npx serve .` ou `python3 -m http.server`
+   (ES modules não funcionam abrindo o arquivo com duplo clique).
+4. **Publique** a pasta inteira em hospedagem estática com HTTPS (GitHub Pages, Vercel, Netlify...).
 
-> Como usa ES modules, não abra o `index.html` com duplo clique (`file://`).
-> Para testar localmente: `npx serve .` ou `python3 -m http.server`.
+## Segurança e convivência com outros projetos
+
+- Tabelas ficam no schema privado `sorteios` (fora da API), com RLS ligado e **sem políticas**.
+- O frontend só chama 6 funções `public.sz_*` (`SECURITY DEFINER`). O prefixo evita conflito de nomes.
+- Não mexe no schema `amigo_oculto` do projeto anterior nem em nada de outros projetos.
+- A **Chave de Espaço** dá acesso aos eventos dela (inclusive aos links de administração):
+  trate como senha.
+- Para desinstalar, use os comandos comentados no fim do `sorteios.sql`.

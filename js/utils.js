@@ -1,4 +1,4 @@
-// Utilidades compartilhadas: escape XSS, toast, clipboard, mensagens de erro, URLs.
+// Utilidades compartilhadas: escape XSS, toast, clipboard, erros, URLs.
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -11,13 +11,23 @@ export const esc = (v) => String(v ?? '').replace(/[&<>"'`]/g, (c) => (
 ));
 
 export const ERROS = {
-  sorteio_ja_realizado: 'O sorteio já foi realizado. Não é mais possível alterar a lista.',
+  evento_nao_encontrado: 'Evento não encontrado. Confira o link de administração.',
+  link_invalido: 'Este link é inválido ou o sorteio ainda não foi realizado.',
+  sorteio_ja_realizado: 'O sorteio já foi realizado. A lista não pode mais ser alterada.',
   minimo_3_participantes: 'São necessários pelo menos 3 participantes.',
   nome_duplicado: 'Esse nome já está na lista.',
-  nome_muito_longo: 'O nome pode ter no máximo 60 caracteres.',
-  limite_participantes: 'Limite de 100 participantes atingido.',
-  chave_invalida: 'Chave de administrador inválida.',
-  link_invalido: 'Este link é inválido ou o sorteio ainda não foi realizado.'
+  nome_vazio: 'Digite um nome.',
+  nome_muito_longo: 'O texto pode ter no máximo 80 caracteres.',
+  limite_itens: 'Limite de 500 itens por evento atingido.',
+  lista_muito_grande: 'A lista colada é grande demais.',
+  modo_sem_itens: 'Este tipo de sorteio não usa lista de nomes.',
+  sem_itens_elegiveis: 'Não há itens disponíveis para sortear (adicione itens ou desmarque “excluir já sorteados”).',
+  numeros_esgotados: 'Todos os números do intervalo já foram sorteados.',
+  itens_insuficientes: 'Há menos itens do que grupos. Adicione mais nomes ou reduza os grupos.',
+  config_invalida: 'Configuração inválida. Confira os valores informados.',
+  titulo_invalido: 'Informe um título de até 80 caracteres.',
+  modo_invalido: 'Tipo de sorteio inválido.',
+  chave_espaco_invalida: 'Código de espaço inválido. Use de 6 a 40 letras, números e hífens.'
 };
 
 export const msgErro = (e) => {
@@ -31,7 +41,7 @@ export function toast(msg, erro = false) {
   $toast.textContent = msg;
   $toast.className = 'show' + (erro ? ' err' : '');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $toast.className = ''; }, 2600);
+  toastTimer = setTimeout(() => { $toast.className = ''; }, 2800);
 }
 
 export async function copiar(texto) {
@@ -52,9 +62,16 @@ export const loading = () => {
 };
 
 export const telaErro = (msg) => {
-  $app.innerHTML = `<div class="card center"><div class="gift">😕</div><h2>Ops!</h2><p class="hint">${esc(msg)}</p></div>`;
+  $app.innerHTML = `<div class="card center"><div class="big">😕</div><h2>Ops!</h2><p class="hint">${esc(msg)}</p><p><a class="btn ghost" href="./">Voltar ao início</a></p></div>`;
 };
 
 export const baseUrl = () => location.origin + location.pathname;
-export const linkDe = (token) => `${baseUrl()}?t=${token}`;
-export const setSubtitulo = (txt) => { document.getElementById('subtitulo').textContent = txt; };
+export const linkAdmin = (adminKey) => `${baseUrl()}?admin=${adminKey}`;
+export const linkParticipante = (token) => `${baseUrl()}?t=${token}`;
+export const setTitulo = (t) => { document.title = t ? `${t} · Sorteios` : 'Sorteios'; };
+
+// Converte o valor de um input em inteiro (ou undefined, que o JSON omite)
+export const inteiro = (v) => {
+  const n = Number.parseInt(v, 10);
+  return Number.isFinite(n) ? n : undefined;
+};

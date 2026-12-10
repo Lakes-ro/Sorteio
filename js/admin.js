@@ -1,174 +1,162 @@
 // Painel do administrador: ?admin=<admin_key>
-import { LS_KEY } from './config.js';
-import { adminEstado, adicionarNome, removerPessoa, realizarSorteio } from './api.js';
+// Esqueleto genérico; o conteúdo específico vem do módulo do modo (js/modos/*).
+import * as api from '../api.js';
+import { iniciarEspaco, getChave } from '../espaco.js';
+import { MODOS } from '../modos/index.js';
 import {
-  $app, UUID_RE, esc, msgErro, toast, copiar, loading, telaErro,
-  baseUrl, linkDe, setSubtitulo
-} from './utils.js';
+  $app, UUID_RE, ERROS, esc, msgErro, toast, copiar, loading, telaErro, linkAdmin, setTitulo
+} from '../utils.js';
 
 let adminKey = null;
-let estado = { sorteado: false, participantes: [] };
+let estado = null;
 let ocupado = false;
+const ui = { cfg: {} };   // valores digitados nos formulários de configuração
 
-const lerLS = () => { try { return localStorage.getItem(LS_KEY); } catch { return null; } };
-const gravarLS = (v) => { try { localStorage.setItem(LS_KEY, v); } catch { /* ignora */ } };
+// Contexto entregue aos módulos de modo (sempre reflete o estado atual)
+const ctx = {
+  get adminKey() { return adminKey; },
+  get estado() { return estado; },
+  ui,
+  executar,
+  sortear: async (cfg) => !!(await executar(() => api.executarSorteio(adminKey, cfg)))
+};
 
-export async function iniciarAdmin(params) {
-  setSubtitulo('Painel do administrador');
-
-  const urlKey = params.get('admin');
-  if (urlKey && UUID_RE.test(urlKey)) {
-    adminKey = urlKey;
-  } else {
-    const salva = lerLS();
-    adminKey = (salva && UUID_RE.test(salva)) ? salva : crypto.randomUUID();
+export async function iniciarAdmin(chaveAdmin) {
+  if (!UUID_RE.test(chaveAdmin)) return telaErro(ERROS.evento_nao_encontrado);
+  adminKey = chaveAdmin;
+  loading();
+  try {
+    estado = await api.obterEstadoAdmin(adminKey);
+  } catch (e) {
+    return telaErro(msgErro(e));
   }
-  gravarLS(adminKey);
-  history.replaceState(null, '', `?admin=${adminKey}`);
+  ui.cfg = { ...(estado.evento.config || {}) };
+  setTitulo(estado.evento.titulo);
+
+  // Meu Espaço: ao entrar/trocar de espaço, o evento atual é vinculado a ele
+  iniciarEspaco({
+    adminKey,
+    aoMudar: (chave) => {
+      if (chave) { estado.evento.workspace_key = chave; render(); }
+    }
+  });
+  // Evento sem espaço + espaço ativo neste dispositivo → vincula automaticamente
+  const chave = getChave();
+  if (chave && !estado.evento.workspace_key) {
+    api.vincularOuListarEspaco(chave, adminKey)
+      .then(() => { estado.evento.workspace_key = chave; render(); })
+      .catch(() => { /* vínculo é conveniência: ignora falha */ });
+  }
 
   $app.addEventListener('click', onClick);
-  await chamar(() => adminEstado(adminKey), true);
+  $app.addEventListener('submit', onSubmit);
+  $app.addEventListener('input', onInput);
+  render();
 }
 
-// Executa uma RPC que devolve o estado do admin e re-renderiza a tela
-async function chamar(fn, primeira = false) {
-  if (ocupado) return false;
+// Executa uma chamada que devolve o estado, atualiza a tela e devolve os dados (ou null)
+async function executar(fn) {
+  if (ocupado) return null;
   ocupado = true;
-  if (primeira) loading(); else travar(true);
+  travar(true);
   try {
-    const { data, error } = await fn();
-    if (error) throw error;
+    const data = await fn();
     estado = data;
     render();
-    return true;
+    return data;
   } catch (e) {
-    if (primeira) {
-      telaErro(msgErro(e));
-    } else {
-      travar(false);
-      toast(msgErro(e), true);
-    }
-    return false;
+    travar(false);
+    toast(msgErro(e), true);
+    return null;
   } finally {
     ocupado = false;
   }
 }
 
 function travar(v) {
-  $app.querySelectorAll('button, input').forEach((el) => { el.disabled = v; });
+  $app.querySelectorAll('button, input, textarea').forEach((el) => { el.disabled = v; });
 }
 
 function render() {
-  const ps = estado.participantes || [];
-  const sorteado = !!estado.sorteado;
-  const link = `${baseUrl()}?admin=${adminKey}`;
+  const { evento } = estado;
+  const modo = MODOS[evento.modo];
+  const link = linkAdmin(adminKey);
 
-  let html = '<div class="card">';
-  if (!sorteado) {
-    html += `
-      <h2>Participantes (${ps.length})</h2>
-      <form id="form-add" class="row" autocomplete="off">
-        <input type="text" id="nome" maxlength="60" placeholder="Nome do participante" required>
-        <button type="submit">Adicionar</button>
-      </form>`;
-  } else {
-    html += `<h2>Sorteio realizado ✅</h2>
-      <p class="hint" style="margin-top:0">Envie a cada pessoa o link individual dela. Ninguém, nem você, vê quem tirou quem — evite abrir os links dos outros.</p>`;
-  }
+  $app.innerHTML = `
+    <div class="card evt-head">
+      <div>
+        <span class="badge modo">${modo.icone} ${esc(modo.nome)}</span>
+        <h1>${esc(evento.titulo)}</h1>
+      </div>
+      <span class="badge ${evento.status === 'SORTEADO' ? 'ok' : 'no'}">${evento.status === 'SORTEADO' ? 'Sorteado' : 'Rascunho'}</span>
+    </div>
 
-  if (ps.length === 0) {
-    html += '<p class="empty">Nenhum participante ainda. Adicione o primeiro nome acima.</p>';
-  } else {
-    html += '<ul>';
-    for (const p of ps) {
-      if (!sorteado) {
-        html += `<li class="p"><div class="p-top">
-            <span class="p-nome">${esc(p.nome)}</span>
-            <button class="icon" data-act="remover" data-id="${esc(p.id)}" title="Remover" aria-label="Remover ${esc(p.nome)}">✕</button>
-          </div></li>`;
-      } else {
-        html += `<li class="p">
-          <div class="p-top">
-            <span class="p-nome">${esc(p.nome)}</span>
-            <span class="badge ${p.visualizado ? 'yes' : 'no'}">${p.visualizado ? 'Visualizado' : 'Não abriu'}</span>
-          </div>
-          <div class="p-actions">
-            <button class="ghost sm" data-act="copiar" data-token="${esc(p.token)}">📋 Copiar Link</button>
-            <button class="wa sm" data-act="whats" data-token="${esc(p.token)}" data-nome="${esc(p.nome)}">WhatsApp</button>
-          </div></li>`;
-      }
-    }
-    html += '</ul>';
-  }
+    ${modo.render({ estado, ui, adminKey })}
 
-  if (!sorteado) {
-    if (ps.length >= 3) {
-      html += `<div class="actions-bottom"><button class="red" data-act="sortear">🎲 Realizar Sorteio</button></div>
-               <p class="hint">Depois do sorteio não será possível adicionar nem remover participantes.</p>`;
-    } else {
-      html += `<p class="hint">Adicione pelo menos 3 participantes para liberar o sorteio.</p>`;
-    }
-  } else {
-    html += `<div class="actions-bottom"><button class="ghost" data-act="atualizar">🔄 Atualizar status</button></div>`;
-  }
-  html += '</div>';
-
-  html += `<div class="sep"></div><div class="card">
-    <h2>Seu link de administrador</h2>
-    <p class="hint" style="margin-top:0">Guarde este link: é o único jeito de voltar a este painel (ele também fica salvo neste navegador).</p>
-    <div class="actions-bottom">
-      <button class="ghost" data-act="copiar-admin" data-link="${esc(link)}">🔑 Copiar link do painel</button>
-      <button class="ghost" data-act="novo">➕ Iniciar um novo sorteio</button>
-    </div></div>`;
-
-  $app.innerHTML = html;
-
-  const form = document.getElementById('form-add');
-  if (form) {
-    form.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const nome = document.getElementById('nome').value.trim();
-      if (!nome) return;
-      await chamar(() => adicionarNome(adminKey, nome));
-      const inp = document.getElementById('nome');
-      if (inp) inp.focus();
-    });
-  }
+    <div class="card">
+      <h2>Link de administração</h2>
+      <p class="hint" style="margin-top:0">Guarde este link: é o único jeito de voltar a este evento. <strong>Não compartilhe</strong> com os participantes.</p>
+      <div class="actions"><button class="ghost block" data-act="copiar-admin">🔑 Copiar link do painel</button></div>
+      <p class="hint">${evento.workspace_key
+        ? `Salvo no espaço <code>${esc(evento.workspace_key)}</code>.`
+        : 'Este evento não está em nenhum espaço. Use “Meu Espaço” (topo) para guardá-lo na nuvem.'}</p>
+    </div>`;
+  $app.dataset.link = link;
 }
 
-// Delegação de eventos dos botões
+// ---------- eventos ----------
 async function onClick(ev) {
-  const btn = ev.target.closest('button[data-act]');
+  const btn = ev.target.closest('[data-act]');
   if (!btn || ocupado) return;
   const act = btn.dataset.act;
+  const modo = MODOS[estado.evento.modo];
 
   try {
     if (act === 'remover') {
-      await chamar(() => removerPessoa(adminKey, btn.dataset.id));
-    } else if (act === 'sortear') {
-      if (!confirm('Realizar o sorteio agora? Depois disso a lista não poderá ser alterada.')) return;
-      const ok = await chamar(() => realizarSorteio(adminKey));
-      if (ok) toast('Sorteio realizado! 🎉');
-    } else if (act === 'atualizar') {
-      await chamar(() => adminEstado(adminKey));
-      toast('Status atualizado');
-    } else if (act === 'copiar') {
-      await copiar(linkDe(btn.dataset.token));
-      toast('Link copiado para a área de transferência ✔');
+      await executar(() => api.gerenciarItens(adminKey, 'remover', { itemId: btn.dataset.id }));
+    } else if (act === 'limpar') {
+      if (!confirm('Remover todos os itens da lista?')) return;
+      await executar(() => api.gerenciarItens(adminKey, 'limpar'));
     } else if (act === 'copiar-admin') {
-      await copiar(btn.dataset.link);
+      await copiar($app.dataset.link);
       toast('Link do painel copiado ✔');
-    } else if (act === 'whats') {
-      const texto = `🎄 Oi, ${btn.dataset.nome}! Seu link do Amigo Oculto está aqui. Abra para descobrir quem você tirou (e não conte a ninguém 🤫):\n${linkDe(btn.dataset.token)}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
-    } else if (act === 'novo') {
-      if (!confirm('Iniciar um novo sorteio? Guarde antes o link do painel atual se quiser voltar a ele.')) return;
-      adminKey = crypto.randomUUID();
-      gravarLS(adminKey);
-      history.replaceState(null, '', `?admin=${adminKey}`);
-      await chamar(() => adminEstado(adminKey), true);
+    } else if (modo.onClick) {
+      await modo.onClick(act, btn, ctx);
     }
-  } catch {
-    toast('Não foi possível copiar. Copie manualmente.', true);
+  } catch (e) {
+    toast(e && e.message === 'copy_failed' ? 'Não foi possível copiar. Copie manualmente.' : msgErro(e), true);
   }
+}
+
+async function onSubmit(ev) {
+  const form = ev.target.closest('form[data-form]');
+  if (!form) return;
+  ev.preventDefault();
+  if (ocupado) return;
+
+  if (form.dataset.form === 'item') {
+    const rotulo = form.elements.rotulo.value.trim();
+    if (!rotulo) return;
+    const ok = await executar(() => api.gerenciarItens(adminKey, 'adicionar', { rotulo }));
+    if (ok) $app.querySelector('form[data-form=item] input')?.focus();
+  } else if (form.dataset.form === 'lote') {
+    const lote = form.elements.lote.value;
+    if (!lote.trim()) return;
+    const antes = estado.itens.length;
+    const d = await executar(() => api.gerenciarItens(adminKey, 'lote', { lote }));
+    if (d) {
+      const novos = d.itens.length - antes;
+      toast(d.ignorados > 0
+        ? `${novos} adicionados, ${d.ignorados} ignorados (duplicados ou limite).`
+        : `${novos} adicionados ✔`);
+    }
+  }
+}
+
+// Guarda os valores digitados nos campos de configuração (data-cfg="chave")
+function onInput(ev) {
+  const el = ev.target;
+  const k = el.dataset && el.dataset.cfg;
+  if (!k) return;
+  ui.cfg[k] = el.type === 'checkbox' ? el.checked : el.value;
 }

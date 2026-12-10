@@ -4,17 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Amigo Oculto 🎄</title>
+<meta name="color-scheme" content="light dark">
+<title>Sorteios</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/telao.css">
 </head>
 <body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./">🎲 Sorteios</a>
+    <button id="btn-espaco" class="ghost sm" type="button" hidden>🔑 Meu Espaço</button>
+  </div>
+</header>
+
 <div class="wrap">
-  <header>
-    <h1>🎄 Amigo Oculto</h1>
-    <p id="subtitulo">Sorteio de Natal</p>
-  </header>
   <main id="app"><div class="card"><div class="spinner"></div></div></main>
 </div>
+
+<dialog id="dlg-espaco" aria-label="Meu Espaço"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module" src="js/app.js"></script>

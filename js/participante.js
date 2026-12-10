@@ -1,20 +1,19 @@
-// Tela do participante: ?t=<token>
-import { revelarAmigo } from './api.js';
-import { $app, UUID_RE, ERROS, esc, msgErro, loading, telaErro, setSubtitulo } from './utils.js';
+// Tela do participante: ?t=<token> (revela o amigo oculto)
+import { revelarAmigo } from '../api.js';
+import { $app, UUID_RE, ERROS, esc, msgErro, loading, telaErro, setTitulo } from '../utils.js';
 
 export async function viewParticipante(token) {
-  setSubtitulo('Seu amigo oculto está esperando por você');
+  setTitulo('Amigo Oculto');
   loading();
   if (!UUID_RE.test(token)) return telaErro(ERROS.link_invalido);
 
   try {
-    const { data, error } = await revelarAmigo(token);
-    if (error) throw error;
+    const data = await revelarAmigo(token);
     $app.innerHTML = `
       <div class="card center">
-        <div class="gift">🎁</div>
+        <div class="big">🎁</div>
         <h2>Olá, ${esc(data.nome)}!</h2>
-        <p class="reveal-label">Seu amigo oculto é:</p>
+        <p class="hint" style="margin-top:0">Seu amigo oculto é:</p>
         <div class="reveal-name">${esc(data.amigo)}</div>
         <div class="warn">🤫 Segredo! Não conte a ninguém quem você tirou. Este link já foi marcado como visualizado.</div>
       </div>`;
