@@ -7,11 +7,15 @@ HTML + CSS + JS puro (ES modules) e Supabase (PostgreSQL). Sem login.
 ```
 sorteios/
 ├── index.html
+├── manifest.webmanifest     # PWA: nome, cores e ícones
+├── sw.js                    # PWA: service worker (cache offline do app)
+├── icons/                   # ícones do app (192, 512, maskable, apple-touch)
 ├── css/
 │   ├── style.css            # estilos gerais (claro/escuro)
 │   └── telao.css            # modo telão
 ├── js/
 │   ├── config.js            # SUPABASE_URL e SUPABASE_KEY  ← edite aqui
+│   ├── pwa.js               # registra o service worker + botão Instalar
 │   ├── app.js               # roteador (?t= / ?admin= / início)
 │   ├── api.js               # chamadas RPC ao Supabase
 │   ├── utils.js             # escape XSS, toast, clipboard, erros
@@ -40,3 +44,10 @@ sorteios/
 - A **Chave de Espaço** dá acesso aos eventos dela (inclusive aos links de administração):
   trate como senha.
 - Para desinstalar, use os comandos comentados no fim do `sorteios.sql`.
+
+## PWA (app instalável)
+
+- Depois de publicado em HTTPS, o navegador oferece **Instalar** (botão 📲 no topo ou menu do navegador; no iPhone: Compartilhar → Adicionar à Tela de Início).
+- O app abre mesmo sem internet, mas **os sorteios exigem conexão** (tudo roda no banco).
+- Ao publicar uma versão nova, aumente `VERSAO` no topo do `sw.js` para limpar o cache antigo.
+- Mantenha `sw.js` e `manifest.webmanifest` na raiz, ao lado do `index.html`, e `icons/` como pasta.

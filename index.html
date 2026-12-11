@@ -5,8 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorteios">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Sorteios</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎲%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/telao.css">
 </head>
@@ -14,7 +21,10 @@
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="./">🎲 Sorteios</a>
-    <button id="btn-espaco" class="ghost sm" type="button" hidden>🔑 Meu Espaço</button>
+    <div class="topbar-acoes">
+      <button id="btn-instalar" class="ghost sm" type="button" hidden>📲 Instalar</button>
+      <button id="btn-espaco" class="ghost sm" type="button" hidden>🔑 Meu Espaço</button>
+    </div>
   </div>
 </header>
 
